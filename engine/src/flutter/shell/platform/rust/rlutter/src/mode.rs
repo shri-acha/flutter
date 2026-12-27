@@ -66,10 +66,12 @@ impl BuildMode {
         }
     }
 
-    /// Keep the debug runtime and debug assertions, but optimize native code.
-    /// The generated runner is a workspace root: profiles from its shell SDK
-    /// dependency are ignored by Cargo. Command-line config also fixes existing
-    /// projects and independently built native plugin workspaces.
+    /// Keep the debug runtime and debug assertions, but lightly optimize native
+    /// code. Dependencies get opt-level 1 and line tables only: opt-level 3 with
+    /// full debug info compiled slower than release without a measurable frame
+    /// time gain. The generated runner is a workspace root: profiles from its
+    /// shell SDK dependency are ignored by Cargo. Command-line config also fixes
+    /// existing projects and independently built native plugin workspaces.
     pub fn cargo_args(self) -> &'static [&'static str] {
         if self == Self::Profile {
             &[
@@ -87,7 +89,9 @@ impl BuildMode {
                 "--config",
                 "profile.dev.opt-level=1",
                 "--config",
-                "profile.dev.package.\"*\".opt-level=3",
+                "profile.dev.package.\"*\".opt-level=1",
+                "--config",
+                "profile.dev.package.\"*\".debug=\"line-tables-only\"",
             ]
         }
     }
@@ -172,7 +176,9 @@ mod tests {
                 "--config",
                 "profile.dev.opt-level=1",
                 "--config",
-                "profile.dev.package.\"*\".opt-level=3",
+                "profile.dev.package.\"*\".opt-level=1",
+                "--config",
+                "profile.dev.package.\"*\".debug=\"line-tables-only\"",
             ]
         );
         assert_eq!(BuildMode::Release.cargo_args(), ["--release"]);
