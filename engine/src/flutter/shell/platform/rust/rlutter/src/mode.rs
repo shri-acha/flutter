@@ -67,9 +67,9 @@ impl BuildMode {
     }
 
     /// Keep the debug runtime and debug assertions, but lightly optimize native
-    /// code. Dependencies get opt-level 1 and line tables only: opt-level 3 with
-    /// full debug info compiled slower than release without a measurable frame
-    /// time gain. The generated runner is a workspace root: profiles from its
+    /// code and emit no debug info: opt-level 3 dependencies with full debug
+    /// info compiled slower than release without a measurable frame time gain.
+    /// The generated runner is a workspace root: profiles from its
     /// shell SDK dependency are ignored by Cargo. Command-line config also fixes
     /// existing projects and independently built native plugin workspaces.
     pub fn cargo_args(self) -> &'static [&'static str] {
@@ -91,7 +91,7 @@ impl BuildMode {
                 "--config",
                 "profile.dev.package.\"*\".opt-level=1",
                 "--config",
-                "profile.dev.package.\"*\".debug=\"line-tables-only\"",
+                "profile.dev.debug=false",
             ]
         }
     }
@@ -178,7 +178,7 @@ mod tests {
                 "--config",
                 "profile.dev.package.\"*\".opt-level=1",
                 "--config",
-                "profile.dev.package.\"*\".debug=\"line-tables-only\"",
+                "profile.dev.debug=false",
             ]
         );
         assert_eq!(BuildMode::Release.cargo_args(), ["--release"]);
